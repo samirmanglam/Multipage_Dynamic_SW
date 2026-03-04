@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About Us | MP Public School Navtol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/components.js"></script>
+
+<div class="page-banner">
+  <div class="container">
+    <h1>About Us</h1>
+    <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>About</span></div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="about-intro-grid">
+      <div class="reveal">
+        <span class="section-tag">Our Story</span>
+        <h2 class="section-title">Shaping Futures Since <span>2009</span></h2>
+        <p style="margin:16px 0;color:var(--text-light);line-height:1.8">MP Public School Navtol was established with a vision to provide quality education to children of Murliganj, Madhepura and surrounding areas. Over the years, we have grown into one of the most trusted educational institutions in the region.</p>
+        <p style="color:var(--text-light);line-height:1.8">We believe in holistic development — nurturing not just academic excellence but also character, values, and life skills that prepare students for the challenges of tomorrow.</p>
+        <div class="about-highlights">
+          <div class="highlight-item"><i class="fas fa-check-circle"></i> CBSE/State Board Affiliated</div>
+          <div class="highlight-item"><i class="fas fa-check-circle"></i> Nursery to Class X</div>
+          <div class="highlight-item"><i class="fas fa-check-circle"></i> 500+ Students Enrolled</div>
+          <div class="highlight-item"><i class="fas fa-check-circle"></i> 25+ Qualified Teachers</div>
+        </div>
+      </div>
+      <div class="about-img-wrap reveal reveal-delay-1">
+        <div class="about-img-box">
+          <img src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=500&h=400&fit=crop" alt="School Building" loading="lazy">
+          <div class="about-img-badge"><span>Est.</span><strong>2009</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header text-center reveal">
+      <span class="section-tag">Our Foundation</span>
+      <h2 class="section-title">Vision, Mission & <span>Values</span></h2>
+    </div>
+    <div class="vmv-grid">
+      <div class="vmv-card glass-card reveal">
+        <div class="vmv-icon" style="background:linear-gradient(135deg,#1a237e,#3949ab)"><i class="fas fa-eye"></i></div>
+        <h3>Our Vision</h3>
+        <p>To be the leading educational institution in Madhepura, producing responsible, skilled, and value-driven citizens who contribute positively to society.</p>
+      </div>
+      <div class="vmv-card glass-card reveal reveal-delay-1">
+        <div class="vmv-icon" style="background:linear-gradient(135deg,#FFA000,#FFD700)"><i class="fas fa-bullseye"></i></div>
+        <h3>Our Mission</h3>
+        <p>To provide affordable, quality education through innovative teaching methods, modern facilities, and a nurturing environment that inspires every child to excel.</p>
+      </div>
+      <div class="vmv-card glass-card reveal reveal-delay-2">
+        <div class="vmv-icon" style="background:linear-gradient(135deg,#27ae60,#2ecc71)"><i class="fas fa-heart"></i></div>
+        <h3>Our Values</h3>
+        <p>Integrity, Excellence, Respect, Discipline, and Community. We instill strong moral values alongside academic knowledge for complete development.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="principal-wrap glass-card reveal">
+      <div class="principal-img">
+        <div style="width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#1a237e,#FFD700);display:flex;align-items:center;justify-content:center;font-size:3rem;color:#fff;font-weight:800">P</div>
+      </div>
+      <div class="principal-msg">
+        <span class="section-tag">From The Desk</span>
+        <h3>Principal's Message</h3>
+        <p style="color:var(--text-light);line-height:1.8;margin:12px 0">"At MP Public School Navtol, we are committed to providing every child with an education that goes beyond textbooks. We focus on developing curious minds, confident personalities, and compassionate hearts."</p>
+        <p style="color:var(--text-light);line-height:1.8">"We invite you to be part of our growing family and join us in the noble mission of education."</p>
+        <div style="margin-top:16px;font-weight:800">— Principal, MP Public School Navtol</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header text-center reveal">
+      <span class="section-tag">Infrastructure</span>
+      <h2 class="section-title">Our <span>Facilities</span></h2>
+    </div>
+    <div class="facilities-grid" id="facilitiesGrid"></div>
+  </div>
+</section>
+
+<script src="assets/js/main.js"></script>
+<script>
+// FIX: Render facilities via JS so template literals work correctly
+document.addEventListener('DOMContentLoaded', function() {
+  var facilities = [
+    ['fa-chalkboard','Smart Classrooms','Interactive digital boards in every classroom'],
+    ['fa-flask','Science Labs','Well-equipped physics, chemistry & biology labs'],
+    ['fa-book-open','Library','5000+ books with reading room & digital resources'],
+    ['fa-futbol','Sports Ground','Cricket, football, volleyball & athletics facilities'],
+    ['fa-desktop','Computer Lab','50+ computers with high-speed internet access'],
+    ['fa-utensils','Cafeteria','Hygienic & nutritious meals for students'],
+    ['fa-bus','Transport','GPS-tracked buses covering all major routes'],
+    ['fa-video','CCTV Security','24/7 surveillance for student safety'],
+    ['fa-first-aid','Medical Room','First aid & healthcare facility on campus'],
+    ['fa-music','Music Room','Vocal & instrumental music training']
+  ];
+  document.getElementById('facilitiesGrid').innerHTML = facilities.map(function(f) {
+    return '<div class="facility-card glass-card reveal">' +
+      '<div class="facility-icon"><i class="fas ' + f[0] + '"></i></div>' +
+      '<h4>' + f[1] + '</h4>' +
+      '<p>' + f[2] + '</p>' +
+      '</div>';
+  }).join('');
+});
+</script>
+</body>
+</html>

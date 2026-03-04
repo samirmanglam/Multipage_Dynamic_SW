@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Dashboard | MP Public School</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<style>
+.dash-sidebar{width:240px;min-height:100vh;background:linear-gradient(180deg,#1a237e,#0d1545);color:#fff;padding:24px 0;flex-shrink:0}
+.dash-sidebar .d-logo{padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:16px}
+.dash-sidebar a{display:flex;align-items:center;gap:10px;padding:10px 20px;color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.88rem;font-weight:600;transition:all 0.2s}
+.dash-sidebar a:hover,.dash-sidebar a.active{color:#FFD700;background:rgba(255,215,0,0.1)}
+.dash-wrap{display:flex;min-height:100vh}
+.dash-main{flex:1;background:var(--a-bg);min-height:100vh}
+.dash-topbar{background:var(--a-card);border-bottom:1px solid var(--card-border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+.dash-content{padding:24px}
+.dash-stat{background:var(--a-card);border-radius:14px;padding:20px;text-align:center;border:1px solid var(--card-border)}
+.dash-stat .ds-num{font-size:2rem;font-weight:800}
+.dash-stat .ds-lbl{font-size:0.78rem;color:var(--text-light);margin-top:4px}
+</style>
+</head>
+<body>
+<script src="../assets/js/db.js"></script>
+<script>const _s=DB.getSession('user');if(!_s)window.location.href='../login.html';</script>
+<div class="dash-wrap">
+  <div class="dash-sidebar" id="dSidebar">
+    <div class="d-logo"><div style="font-weight:800">MP Public School</div><div style="font-size:0.72rem;opacity:0.5">Student Portal</div></div>
+    <a href="index.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a href="profile.html"><i class="fas fa-user"></i> My Profile</a>
+    <a href="attendance.html"><i class="fas fa-calendar-check"></i> Attendance</a>
+    <a href="marks.html"><i class="fas fa-chart-bar"></i> Results</a>
+    <a href="fees.html"><i class="fas fa-rupee-sign"></i> Fee Payment</a>
+    <a href="../index.html"><i class="fas fa-home"></i> School Website</a>
+    <a href="logout.html" style="color:rgba(231,76,60,0.8)"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+  <div class="dash-main">
+    <div class="dash-topbar"><button onclick="document.getElementById('dSidebar').style.display=document.getElementById('dSidebar').style.display==='block'?'none':'block'" style="display:none;background:none;border:none;cursor:pointer;font-size:1.3rem;color:var(--a-primary);margin-right:10px" id="mobMenuBtn" class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+      <div style="font-weight:800" id="welcomeMsg">Welcome!</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:0.82rem;color:var(--text-light)" id="studentId"></span>
+        <a href="logout.html" class="a-btn a-btn-sm a-btn-outline"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </div>
+    <div class="dash-content">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px">
+        <div class="dash-stat"><div class="ds-num" id="attPct" style="color:#27ae60">–</div><div class="ds-lbl">Attendance %</div></div>
+        <div class="dash-stat"><div class="ds-num" id="feesPaid" style="color:#3498db">₹0</div><div class="ds-lbl">Fees Paid</div></div>
+        <div class="dash-stat"><div class="ds-num" id="myClass" style="color:#e67e22;font-size:1.1rem">–</div><div class="ds-lbl">My Class</div></div>
+        <div class="dash-stat"><div class="ds-num" id="myId" style="color:#9b59b6;font-size:1rem">–</div><div class="ds-lbl">Student ID</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+        <div class="a-card">
+          <div class="a-card-head"><span><i class="fas fa-bell"></i> Latest Notices</span></div>
+          <div id="dashNotices" style="padding:0 16px 16px"></div>
+        </div>
+        <div class="a-card">
+          <div class="a-card-head"><span><i class="fas fa-rupee-sign"></i> Recent Payments</span><a href="fees.html" class="a-btn a-btn-sm a-btn-primary">Pay Fee</a></div>
+          <div id="dashPayments" style="padding:0 16px 16px"></div>
+        </div>
+      </div>
+      <div class="a-card" style="margin-top:24px">
+        <div class="a-card-head"><span><i class="fas fa-bolt"></i> Quick Actions</span></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;padding:16px">
+          <a href="fees.html" class="a-btn a-btn-primary"><i class="fas fa-rupee-sign"></i> Pay Fee</a>
+          <a href="attendance.html" class="a-btn a-btn-outline"><i class="fas fa-calendar-check"></i> Attendance</a>
+          <a href="marks.html" class="a-btn a-btn-outline"><i class="fas fa-chart-bar"></i> Results</a>
+          <a href="profile.html" class="a-btn a-btn-outline"><i class="fas fa-user-edit"></i> Edit Profile</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  const s=DB.getSession('user');if(!s)return;
+  const user=DB.getUserById(s.id);
+  document.getElementById('welcomeMsg').textContent='Welcome, '+(user?.name||s.name)+'!';
+  document.getElementById('studentId').textContent='ID: '+(user?.student_id||'–');
+  document.getElementById('attPct').textContent=DB.getAttendancePct(s.id)+'%';
+  document.getElementById('myClass').textContent=user?.class||'–';
+  document.getElementById('myId').textContent=user?.student_id||'–';
+  const pays=DB.getPaymentsByUser(s.id).filter(p=>p.status==='success');
+  document.getElementById('feesPaid').textContent='₹'+pays.reduce((sum,p)=>sum+Number(p.amount),0).toLocaleString('en-IN');
+  const notices=DB.getNotices(4);
+  document.getElementById('dashNotices').innerHTML=notices.length?notices.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--card-border)">${n.is_urgent?'<span class="a-badge a-badge-danger" style="font-size:0.65rem">Urgent</span> ':''}<div style="font-size:0.85rem;font-weight:700">${DB.sanitize(n.title)}</div><div style="font-size:0.75rem;color:var(--text-light)">${DB.timeAgo(n.created_at)}</div></div>`).join(''):'<p style="color:var(--text-light);font-size:0.82rem;padding:10px 0">No notices.</p>';
+  const rp=DB.getPaymentsByUser(s.id).slice(-4).reverse();
+  document.getElementById('dashPayments').innerHTML=rp.length?rp.map(p=>`<div style="padding:10px 0;border-bottom:1px solid var(--card-border);display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:0.85rem;font-weight:700">${p.fee_type||'Fee Payment'}</div><div style="font-size:0.75rem;color:var(--text-light)">${DB.formatDate(p.created_at)}</div></div><div style="font-weight:800;color:#27ae60">₹${Number(p.amount).toLocaleString('en-IN')}</div></div>`).join(''):'<p style="color:var(--text-light);font-size:0.82rem;padding:10px 0">No payments yet. <a href="fees.html">Pay Now</a></p>';
+});
+</script>
+</body></html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Messages | Admin | MP Public School</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body class="admin-body">
+<script src="../assets/js/db.js"></script>
+<div class="a-main">
+  <div class="a-content">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+      <h2 style="font-size:1.3rem;font-weight:800"><i class="fas fa-envelope" style="color:var(--a-primary)"></i> Contact Messages</h2>
+      <select id="filterRead" class="a-form-ctrl" style="width:auto;padding:6px 10px;font-size:0.82rem" onchange="loadMsgs()">
+        <option value="">All Messages</option>
+        <option value="unread">Unread Only</option>
+        <option value="read">Read Only</option>
+      </select>
+    </div>
+
+    <!-- View Modal -->
+    <div id="viewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center">
+      <div style="background:var(--a-bg);border-radius:16px;padding:28px;width:90%;max-width:500px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <h3 style="font-size:1.1rem"><i class="fas fa-envelope-open"></i> Message Details</h3>
+          <button class="a-btn a-btn-sm a-btn-outline" onclick="document.getElementById('viewModal').style.display='none'">Close</button>
+        </div>
+        <div id="modalContent"></div>
+      </div>
+    </div>
+
+    <div class="a-card">
+      <div class="a-card-head"><span id="msgCount">Messages</span><button class="a-btn a-btn-sm a-btn-outline" onclick="markAllRead()"><i class="fas fa-check-double"></i> Mark All Read</button></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Subject</th><th>Message</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="msgTbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/js/admin.js"></script>
+<script src="admin-layout.js"></script>
+<script>
+function loadMsgs(){
+  let msgs = DB.get('contact_messages');
+  const filter = document.getElementById('filterRead').value;
+  if(filter==='unread') msgs = msgs.filter(m=>!m.is_read);
+  if(filter==='read') msgs = msgs.filter(m=>m.is_read);
+  msgs.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  document.getElementById('msgCount').textContent = `Messages (${msgs.length})`;
+  document.getElementById('msgTbody').innerHTML = msgs.length ? msgs.map((m,i)=>`
+    <tr style="${!m.is_read?'font-weight:800;background:var(--a-bg2)':''}">
+      <td>${i+1}</td>
+      <td>${DB.sanitize(m.name)}</td>
+      <td>${m.phone||'–'}</td>
+      <td>${m.subject||'general'}</td>
+      <td style="color:var(--text-light);font-size:0.82rem">${DB.truncate(DB.sanitize(m.message),50)}</td>
+      <td><span class="a-badge a-badge-${m.is_read?'success':'warn'}">${m.is_read?'Read':'Unread'}</span></td>
+      <td style="font-size:0.78rem">${DB.formatDate(m.created_at)}</td>
+      <td style="white-space:nowrap">
+        <button class="a-btn a-btn-sm a-btn-primary" onclick="viewMsg(${m.id})"><i class="fas fa-eye"></i></button>
+        <button class="a-btn a-btn-sm a-btn-danger" onclick="delMsg(${m.id})"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text-light)">No messages found.</td></tr>';
+}
+
+function viewMsg(id){
+  const m = DB.get('contact_messages').find(x=>x.id===id);
+  if(!m) return;
+  DB.markRead(id);
+  document.getElementById('modalContent').innerHTML = `
+    <div style="display:grid;gap:10px;font-size:0.88rem">
+      <div style="display:grid;grid-template-columns:100px 1fr;gap:8px">
+        <span style="color:var(--text-light)">Name:</span><strong>${DB.sanitize(m.name)}</strong>
+        <span style="color:var(--text-light)">Phone:</span><span>${m.phone||'–'}</span>
+        <span style="color:var(--text-light)">Email:</span><span>${m.email||'–'}</span>
+        <span style="color:var(--text-light)">Subject:</span><span>${m.subject||'–'}</span>
+        <span style="color:var(--text-light)">Date:</span><span>${DB.formatDate(m.created_at)}</span>
+      </div>
+      <div style="padding:14px;background:var(--a-bg2);border-radius:8px;line-height:1.7">${DB.sanitize(m.message)}</div>
+      <a href="mailto:${m.email||''}?subject=Re: ${m.subject||'Your enquiry'}" class="a-btn a-btn-primary" ${!m.email?'style="pointer-events:none;opacity:0.5"':''}><i class="fas fa-reply"></i> Reply via Email</a>
+    </div>`;
+  document.getElementById('viewModal').style.display = 'flex';
+  loadMsgs();
+}
+function delMsg(id){ if(confirmDel('Delete this message?')){ DB.deleteMessage(id); loadMsgs(); showFlash('Message deleted.','danger'); } }
+function markAllRead(){
+  const msgs = DB.get('contact_messages').map(m=>({...m,is_read:true}));
+  DB.set('contact_messages', msgs); loadMsgs(); showFlash('All marked as read!');
+}
+
+document.addEventListener('DOMContentLoaded', loadMsgs);
+document.getElementById('viewModal')?.addEventListener('click', function(e){ if(e.target===this) this.style.display='none'; });
+</script>
+</body></html>

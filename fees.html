@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fees | Admin | MP Public School</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body class="admin-body">
+<script src="../assets/js/db.js"></script>
+<div class="a-main">
+  <div class="a-content">
+    <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:24px"><i class="fas fa-rupee-sign" style="color:var(--a-primary)"></i> Fee Management</h2>
+
+    <!-- Revenue Stats -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px" id="feeStats"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+      <!-- Add Fee Structure -->
+      <div class="a-card">
+        <div class="a-card-head"><span><i class="fas fa-plus"></i> Add Fee Structure</span></div>
+        <div style="padding:20px">
+          <div class="a-form-group"><label>Class *</label>
+            <select id="fClass" class="a-form-ctrl">
+              ${['Nursery','LKG','UKG','Class I','Class II','Class III','Class IV','Class V','Class VI','Class VII','Class VIII','Class IX','Class X'].map(c=>`<option>${c}</option>`).join('')}
+            </select>
+          </div>
+          <div class="a-form-group"><label>Fee Type *</label><input type="text" id="fType" class="a-form-ctrl" placeholder="e.g. Tuition Fee, Lab Fee"></div>
+          <div class="a-form-group"><label>Amount (₹) *</label><input type="number" id="fAmount" class="a-form-ctrl" placeholder="e.g. 1500" min="0"></div>
+          <div class="a-form-group"><label>Frequency</label>
+            <select id="fFreq" class="a-form-ctrl">
+              <option value="monthly">Monthly</option>
+              <option value="quarterly">Quarterly</option>
+              <option value="half_yearly">Half Yearly</option>
+              <option value="yearly">Yearly</option>
+              <option value="one_time">One Time</option>
+            </select>
+          </div>
+          <button class="a-btn a-btn-primary" onclick="addFee()"><i class="fas fa-save"></i> Save Fee</button>
+        </div>
+      </div>
+
+      <!-- Fee Structure List -->
+      <div class="a-card">
+        <div class="a-card-head">
+          <span>Fee Structure</span>
+          <select id="filterFClass" class="a-form-ctrl" style="width:auto;padding:6px 10px;font-size:0.82rem" onchange="loadFees()">
+            <option value="">All Classes</option>
+            ${['Nursery','LKG','UKG','Class I','Class II','Class III','Class IV','Class V','Class VI','Class VII','Class VIII','Class IX','Class X'].map(c=>`<option>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="table-wrap" style="max-height:360px;overflow-y:auto"><table class="table">
+          <thead><tr><th>Class</th><th>Fee Type</th><th>Amount</th><th>Freq</th><th>Del</th></tr></thead>
+          <tbody id="feeTbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- Payment History -->
+    <div class="a-card" style="margin-top:24px">
+      <div class="a-card-head"><span><i class="fas fa-history"></i> Payment History</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>#</th><th>Student</th><th>Amount</th><th>Type</th><th>Month</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody id="payTbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/admin.js"></script>
+<script src="admin-layout.js"></script>
+<script>
+function loadStats(){
+  const pays = DB.get('fee_payments');
+  const success = pays.filter(p=>p.status==='success');
+  const total = success.reduce((s,p)=>s+Number(p.amount),0);
+  const month = success.filter(p=>new Date(p.created_at).getMonth()===new Date().getMonth()).reduce((s,p)=>s+Number(p.amount),0);
+  document.getElementById('feeStats').innerHTML = [
+    ['Total Revenue', fc(total), '#27ae60'],
+    ['This Month', fc(month), '#3498db'],
+    ['Total Payments', pays.length, '#e67e22'],
+    ['Successful', success.length, '#9b59b6'],
+  ].map(([label,val,color])=>`<div class="a-stat-card" style="--card-color:${color}"><div class="a-stat-icon" style="background:${color}22;color:${color}"><i class="fas fa-rupee-sign"></i></div><div class="a-stat-info"><div class="a-stat-num">${val}</div><div class="a-stat-label">${label}</div></div></div>`).join('');
+}
+
+function loadFees(){
+  const cls = document.getElementById('filterFClass').value;
+  let fees = DB.get('fee_structure');
+  if(cls) fees = fees.filter(f=>f.class===cls);
+  document.getElementById('feeTbody').innerHTML = fees.map(f=>`
+    <tr>
+      <td>${f.class}</td>
+      <td>${DB.sanitize(f.fee_type)}</td>
+      <td style="font-weight:800;color:var(--a-primary)">${fc(f.amount)}</td>
+      <td><span class="a-badge a-badge-info" style="font-size:0.7rem">${f.frequency}</span></td>
+      <td><button class="a-btn a-btn-sm a-btn-danger" onclick="delFee(${f.id})"><i class="fas fa-trash"></i></button></td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-light)">No fee structure found.</td></tr>';
+}
+
+function loadPayments(){
+  const pays = DB.get('fee_payments').sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  const users = DB.get('users');
+  document.getElementById('payTbody').innerHTML = pays.length ? pays.map((p,i)=>{
+    const u = users.find(x=>x.id===p.user_id);
+    return `<tr>
+      <td>${i+1}</td>
+      <td>${u?DB.sanitize(u.name):'–'}</td>
+      <td style="font-weight:800;color:var(--a-primary)">${fc(p.amount)}</td>
+      <td>${p.fee_type||'–'}</td>
+      <td>${p.fee_month||'–'}</td>
+      <td><span class="a-badge a-badge-${p.status==='success'?'success':'danger'}">${p.status}</span></td>
+      <td style="font-size:0.78rem">${DB.formatDate(p.created_at)}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-light)">No payments yet.</td></tr>';
+}
+
+function addFee(){
+  const cls=document.getElementById('fClass').value;
+  const type=document.getElementById('fType').value.trim();
+  const amount=parseFloat(document.getElementById('fAmount').value);
+  if(!type||!amount){ showFlash('Please fill all fields.','danger'); return; }
+  DB.addFeeStructure({ class:cls, fee_type:type, amount, frequency:document.getElementById('fFreq').value });
+  document.getElementById('fType').value=''; document.getElementById('fAmount').value='';
+  loadFees(); showFlash('Fee structure saved!');
+}
+function delFee(id){ if(confirmDel()){ DB.deleteFeeStructure(id); loadFees(); showFlash('Deleted.','danger'); } }
+
+document.addEventListener('DOMContentLoaded', ()=>{ loadStats(); loadFees(); loadPayments(); });
+</script>
+</body></html>

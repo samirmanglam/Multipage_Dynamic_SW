@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings | Admin | MP Public School</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body class="admin-body">
+<script src="../assets/js/db.js"></script>
+<div class="a-main">
+  <div class="a-content">
+    <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:24px"><i class="fas fa-cog" style="color:var(--a-primary)"></i> Website Settings</h2>
+    <div id="saveAlert" style="display:none;margin-bottom:16px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+
+      <!-- School Info -->
+      <div class="a-card">
+        <div class="a-card-head"><span><i class="fas fa-school"></i> School Information</span></div>
+        <div style="padding:20px;display:grid;gap:14px">
+          <div class="a-form-group"><label>School Name</label><input type="text" id="s_school_name" class="a-form-ctrl"></div>
+          <div class="a-form-group"><label>Tagline</label><input type="text" id="s_tagline" class="a-form-ctrl"></div>
+          <div class="a-form-group"><label>Phone 1</label><input type="tel" id="s_phone" class="a-form-ctrl"></div>
+          <div class="a-form-group"><label>Phone 2</label><input type="tel" id="s_phone2" class="a-form-ctrl"></div>
+          <div class="a-form-group"><label>Email</label><input type="email" id="s_email" class="a-form-ctrl"></div>
+          <div class="a-form-group"><label>WhatsApp Number (with 91)</label><input type="text" id="s_whatsapp" class="a-form-ctrl" placeholder="916200423348"></div>
+          <div class="a-form-group"><label>Address</label><textarea id="s_address" class="a-form-ctrl" rows="2"></textarea></div>
+          <div class="a-form-group"><label>Current Session</label><input type="text" id="s_session" class="a-form-ctrl" placeholder="2025-26"></div>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:24px">
+        <!-- Admissions -->
+        <div class="a-card">
+          <div class="a-card-head"><span><i class="fas fa-file-alt"></i> Admissions</span></div>
+          <div style="padding:20px;display:grid;gap:14px">
+            <div class="a-form-group"><label>Admission Status</label>
+              <select id="s_admission_open" class="a-form-ctrl">
+                <option value="true">Open - Accepting Applications</option>
+                <option value="false">Closed - Not Accepting</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Social Media -->
+        <div class="a-card">
+          <div class="a-card-head"><span><i class="fas fa-share-alt"></i> Social Media</span></div>
+          <div style="padding:20px;display:grid;gap:14px">
+            <div class="a-form-group"><label><i class="fab fa-facebook" style="color:#1877f2"></i> Facebook URL</label><input type="url" id="s_facebook" class="a-form-ctrl" placeholder="https://facebook.com/..."></div>
+            <div class="a-form-group"><label><i class="fab fa-instagram" style="color:#e1306c"></i> Instagram URL</label><input type="url" id="s_instagram" class="a-form-ctrl" placeholder="https://instagram.com/..."></div>
+            <div class="a-form-group"><label><i class="fab fa-youtube" style="color:#ff0000"></i> YouTube URL</label><input type="url" id="s_youtube" class="a-form-ctrl" placeholder="https://youtube.com/..."></div>
+          </div>
+        </div>
+
+        <!-- Change Password -->
+        <div class="a-card">
+          <div class="a-card-head"><span><i class="fas fa-lock"></i> Change Admin Password</span></div>
+          <div style="padding:20px;display:grid;gap:14px">
+            <div class="a-form-group"><label>Current Password</label><input type="password" id="curPass" class="a-form-ctrl"></div>
+            <div class="a-form-group"><label>New Password</label><input type="password" id="newPass" class="a-form-ctrl"></div>
+            <div class="a-form-group"><label>Confirm New Password</label><input type="password" id="confPass" class="a-form-ctrl"></div>
+            <button class="a-btn a-btn-warning" onclick="changePass()"><i class="fas fa-key"></i> Change Password</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px;text-align:right">
+      <button class="a-btn a-btn-primary a-btn-lg" onclick="saveSettings()"><i class="fas fa-save"></i> Save All Settings</button>
+    </div>
+  </div>
+</div>
+<script src="../assets/js/admin.js"></script>
+<script src="admin-layout.js"></script>
+<script>
+const fields = ['school_name','tagline','phone','phone2','email','whatsapp','address','session','admission_open','facebook','instagram','youtube'];
+
+document.addEventListener('DOMContentLoaded', function(){
+  const s = DB.getObj('settings');
+  fields.forEach(k=>{
+    const el = document.getElementById('s_'+k);
+    if(el && s[k]!==undefined) el.value = s[k];
+  });
+});
+
+function saveSettings(){
+  const data = {};
+  fields.forEach(k=>{ const el=document.getElementById('s_'+k); if(el) data[k]=el.value; });
+  DB.saveSettings(data);
+  const al = document.getElementById('saveAlert');
+  al.className='a-alert a-alert-success'; al.innerHTML='<i class="fas fa-check-circle"></i> Settings saved successfully!'; al.style.display='block';
+  showFlash('Settings saved!');
+  setTimeout(()=>al.style.display='none', 4000);
+}
+
+function changePass(){
+  const cur=document.getElementById('curPass').value;
+  const nw=document.getElementById('newPass').value;
+  const conf=document.getElementById('confPass').value;
+  const session=DB.getSession('admin');
+  const admin=DB.get('admins').find(a=>a.id===session?.id);
+  if(!admin||admin.password!==cur){ showFlash('Current password is wrong!','danger'); return; }
+  if(nw.length<6){ showFlash('New password must be 6+ characters.','danger'); return; }
+  if(nw!==conf){ showFlash('Passwords do not match!','danger'); return; }
+  const admins=DB.get('admins').map(a=>a.id===admin.id?{...a,password:nw}:a);
+  DB.set('admins',admins);
+  document.getElementById('curPass').value=''; document.getElementById('newPass').value=''; document.getElementById('confPass').value='';
+  showFlash('Password changed! Please login again.','success');
+  setTimeout(()=>{ DB.clearSession('admin'); window.location.href='index.html'; }, 2000);
+}
+</script>
+</body></html>

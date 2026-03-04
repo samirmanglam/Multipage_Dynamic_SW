@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Login | MP Public School Navtol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/components.js"></script>
+
+<div class="auth-page">
+  <div class="auth-bg"></div>
+  <div class="auth-wrap">
+    <div class="auth-card glass-card">
+      <div class="auth-logo">
+        <div class="logo-icon" style="width:52px;height:52px;font-size:1.1rem">MP</div>
+        <div><div style="font-weight:800;font-size:1rem">MP Public School</div><div style="font-size:0.72rem;opacity:0.6">Student & Parent Portal</div></div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabStudent" onclick="setRole('student')"><i class="fas fa-user-graduate"></i> Student</button>
+        <button class="auth-tab" id="tabParent" onclick="setRole('parent')"><i class="fas fa-users"></i> Parent</button>
+      </div>
+
+      <div id="loginError" class="a-alert a-alert-danger" style="display:none;margin-bottom:16px"></div>
+
+      <form id="loginForm">
+        <input type="hidden" name="role" id="roleInput" value="student">
+        <div class="form-group">
+          <label class="form-label" id="phoneLabel"><i class="fas fa-phone"></i> Student's Phone Number</label>
+          <input type="tel" name="phone" id="phoneInput" class="form-control" required placeholder="Registered mobile number" maxlength="10">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><i class="fas fa-lock"></i> Password</label>
+          <div style="position:relative">
+            <input type="password" name="password" id="passwordInput" class="form-control" required placeholder="Enter password">
+            <button type="button" onclick="var i=document.getElementById('passwordInput');i.type=i.type==='password'?'text':'password'" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-light)"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:1rem"><i class="fas fa-sign-in-alt"></i> <span id="loginBtnText">Login as Student</span></button>
+      </form>
+
+      <div style="text-align:center;margin-top:20px;font-size:0.82rem;color:var(--text-light)">
+        New student? <a href="admissions.html">Apply for Admission</a>
+      </div>
+      <div style="text-align:center;margin-top:8px;font-size:0.75rem;color:var(--text-light);padding:10px;background:var(--bg);border-radius:8px">
+        Demo: Phone <strong>9876543210</strong> | Password <strong>Student@123</strong>
+      </div>
+      <div style="text-align:center;margin-top:12px">
+        <a href="index.html" style="font-size:0.82rem;color:var(--text-light)"><i class="fas fa-home"></i> Back to Website</a>
+        &nbsp;|&nbsp;
+        <a href="admin/index.html" style="font-size:0.82rem;color:var(--text-light)"><i class="fas fa-lock"></i> Admin Login</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/main.js"></script>
+<script>
+function setRole(role){
+  document.getElementById('roleInput').value = role;
+  document.getElementById('tabStudent').classList.toggle('active', role==='student');
+  document.getElementById('tabParent').classList.toggle('active', role==='parent');
+  document.getElementById('phoneLabel').innerHTML = role==='student' ? '<i class="fas fa-phone"></i> Student\'s Phone Number' : '<i class="fas fa-phone"></i> Parent\'s Phone Number';
+  document.getElementById('loginBtnText').textContent = role==='student' ? 'Login as Student' : 'Login as Parent';
+}
+
+document.getElementById('loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const phone    = document.getElementById('phoneInput').value.trim();
+  const password = document.getElementById('passwordInput').value;
+  const errEl    = document.getElementById('loginError');
+
+  const user = DB.loginUser(phone, password);
+  if(user){
+    DB.setSession('user', {id:user.id, name:user.name, role:user.role, class:user.class, student_id:user.student_id});
+    sessionStorage.setItem('mp_flash', JSON.stringify({msg:'Welcome back, '+user.name+'!', type:'success'}));
+    window.location.href = 'dashboard/index.html';
+  } else {
+    errEl.innerHTML = '<i class="fas fa-times-circle"></i> Invalid phone number or password. Please try again.';
+    errEl.style.display = 'block';
+  }
+});
+</script>
+</body>
+</html>

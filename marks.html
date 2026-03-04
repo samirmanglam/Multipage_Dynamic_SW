@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Results | Student Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<style>.dash-sidebar{width:240px;min-height:100vh;background:linear-gradient(180deg,#1a237e,#0d1545);color:#fff;padding:24px 0;flex-shrink:0}.dash-sidebar a{display:flex;align-items:center;gap:10px;padding:10px 20px;color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.88rem;font-weight:600;transition:all 0.2s}.dash-sidebar a.active,.dash-sidebar a:hover{color:#FFD700;background:rgba(255,215,0,0.1)}.dash-wrap{display:flex;min-height:100vh}.dash-main{flex:1;background:var(--a-bg)}.dash-topbar{background:var(--a-card);border-bottom:1px solid var(--card-border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between}.dash-content{padding:24px}.d-logo{padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:16px;font-weight:800}</style>
+</head>
+<body>
+<script src="../assets/js/db.js"></script>
+<script>if(!DB.getSession('user'))window.location.href='../login.html';</script>
+<div class="dash-wrap">
+  <div class="dash-sidebar" id="dSidebar">
+    <div class="d-logo">MP Public School</div>
+    <a href="index.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a href="profile.html"><i class="fas fa-user"></i> My Profile</a>
+    <a href="attendance.html"><i class="fas fa-calendar-check"></i> Attendance</a>
+    <a href="marks.html" class="active"><i class="fas fa-chart-bar"></i> Results</a>
+    <a href="fees.html"><i class="fas fa-rupee-sign"></i> Fee Payment</a>
+    <a href="../index.html"><i class="fas fa-home"></i> School Website</a>
+    <a href="logout.html" style="color:rgba(231,76,60,0.8)"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+  <div class="dash-main">
+    <div class="dash-topbar"><button onclick="document.getElementById('dSidebar').style.display=document.getElementById('dSidebar').style.display==='block'?'none':'block'" style="display:none;background:none;border:none;cursor:pointer;font-size:1.3rem;color:var(--a-primary);margin-right:10px" id="mobMenuBtn" class="mobile-menu-btn"><i class="fas fa-bars"></i></button><div style="font-weight:800"><i class="fas fa-chart-bar"></i> My Results</div><a href="logout.html" class="a-btn a-btn-sm a-btn-outline">Logout</a></div>
+    <div class="dash-content">
+      <!-- Summary -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px">
+        <div style="background:var(--a-card);border-radius:14px;padding:20px;text-align:center;border:1px solid var(--card-border)"><div style="font-size:2rem;font-weight:800;color:#27ae60" id="avgPct">–</div><div style="font-size:0.78rem;color:var(--text-light)">Average %</div></div>
+        <div style="background:var(--a-card);border-radius:14px;padding:20px;text-align:center;border:1px solid var(--card-border)"><div style="font-size:2rem;font-weight:800;color:#3498db" id="totalMarks">–</div><div style="font-size:0.78rem;color:var(--text-light)">Total Marks</div></div>
+        <div style="background:var(--a-card);border-radius:14px;padding:20px;text-align:center;border:1px solid var(--card-border)"><div style="font-size:2rem;font-weight:800;color:#e67e22" id="grade">–</div><div style="font-size:0.78rem;color:var(--text-light)">Overall Grade</div></div>
+        <div style="background:var(--a-card);border-radius:14px;padding:20px;text-align:center;border:1px solid var(--card-border)"><div style="font-size:2rem;font-weight:800;color:#9b59b6" id="subjects">0</div><div style="font-size:0.78rem;color:var(--text-light)">Subjects</div></div>
+      </div>
+
+      <div class="a-card">
+        <div class="a-card-head">
+          <span><i class="fas fa-book"></i> Subject-wise Results</span>
+          <select id="filterExam" class="a-form-ctrl" style="width:auto;padding:6px 10px;font-size:0.82rem" onchange="loadMarks()">
+            <option value="">All Exams</option>
+            <option value="unit_test">Unit Test</option>
+            <option value="mid_term">Mid Term</option>
+            <option value="half_yearly">Half Yearly</option>
+            <option value="annual">Annual</option>
+          </select>
+        </div>
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>#</th><th>Subject</th><th>Exam</th><th>Marks</th><th>Max</th><th>%</th><th>Grade</th><th>Progress</th></tr></thead>
+          <tbody id="marksTbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function loadMarks(){
+  const s=DB.getSession('user');if(!s)return;
+  const exam=document.getElementById('filterExam').value;
+  const marks=DB.getMarks(s.id,exam);
+  document.getElementById('subjects').textContent=marks.length;
+  if(marks.length){
+    const totalObt=marks.reduce((s,m)=>s+m.marks,0);
+    const totalMax=marks.reduce((s,m)=>s+m.max_marks,0);
+    const avg=Math.round(totalObt/totalMax*100*10)/10;
+    document.getElementById('avgPct').textContent=avg+'%';
+    document.getElementById('totalMarks').textContent=totalObt+'/'+totalMax;
+    document.getElementById('grade').textContent=DB.generateGrade(avg);
+  } else {
+    document.getElementById('avgPct').textContent='–';
+    document.getElementById('totalMarks').textContent='–';
+    document.getElementById('grade').textContent='–';
+  }
+  const gradeColors={'A+':'#27ae60','A':'#27ae60','B+':'#3498db','B':'#3498db','C':'#e67e22','D':'#e67e22','F':'#e74c3c'};
+  document.getElementById('marksTbody').innerHTML=marks.length?marks.map((m,i)=>{
+    const pct=Math.round(m.marks/m.max_marks*100);
+    const g=m.grade||DB.generateGrade(pct);
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${DB.sanitize(m.subject)}</strong></td>
+      <td><span class="a-badge a-badge-info" style="font-size:0.7rem">${m.exam_type.replace('_',' ')}</span></td>
+      <td style="font-weight:800;color:var(--a-primary)">${m.marks}</td>
+      <td style="color:var(--text-light)">${m.max_marks}</td>
+      <td style="font-weight:800">${pct}%</td>
+      <td><span class="a-badge" style="background:${gradeColors[g]||'#999'}22;color:${gradeColors[g]||'#999'}">${g}</span></td>
+      <td style="width:120px"><div style="background:var(--a-bg2);border-radius:20px;height:8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${gradeColors[g]||'#999'};border-radius:20px"></div></div></td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text-light)">No results found. Select a different exam type.</td></tr>';
+}
+document.addEventListener('DOMContentLoaded',loadMarks);
+</script>
+</body></html>

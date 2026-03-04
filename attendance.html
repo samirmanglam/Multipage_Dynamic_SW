@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attendance | Student Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<style>.dash-sidebar{width:240px;min-height:100vh;background:linear-gradient(180deg,#1a237e,#0d1545);color:#fff;padding:24px 0;flex-shrink:0}.dash-sidebar a{display:flex;align-items:center;gap:10px;padding:10px 20px;color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.88rem;font-weight:600;transition:all 0.2s}.dash-sidebar a.active,.dash-sidebar a:hover{color:#FFD700;background:rgba(255,215,0,0.1)}.dash-wrap{display:flex;min-height:100vh}.dash-main{flex:1;background:var(--a-bg)}.dash-topbar{background:var(--a-card);border-bottom:1px solid var(--card-border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between}.dash-content{padding:24px}.d-logo{padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:16px;font-weight:800}
+.cal-day{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;cursor:default}
+.cal-present{background:#27ae6022;color:#27ae60;border:1px solid #27ae6044}
+.cal-absent{background:#e74c3c22;color:#e74c3c;border:1px solid #e74c3c44}
+.cal-empty{opacity:0}
+</style>
+</head>
+<body>
+<script src="../assets/js/db.js"></script>
+<script>if(!DB.getSession('user'))window.location.href='../login.html';</script>
+<div class="dash-wrap">
+  <div class="dash-sidebar" id="dSidebar">
+    <div class="d-logo">MP Public School</div>
+    <a href="index.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a href="profile.html"><i class="fas fa-user"></i> My Profile</a>
+    <a href="attendance.html" class="active"><i class="fas fa-calendar-check"></i> Attendance</a>
+    <a href="marks.html"><i class="fas fa-chart-bar"></i> Results</a>
+    <a href="fees.html"><i class="fas fa-rupee-sign"></i> Fee Payment</a>
+    <a href="../index.html"><i class="fas fa-home"></i> School Website</a>
+    <a href="logout.html" style="color:rgba(231,76,60,0.8)"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+  <div class="dash-main">
+    <div class="dash-topbar"><button onclick="document.getElementById('dSidebar').style.display=document.getElementById('dSidebar').style.display==='block'?'none':'block'" style="display:none;background:none;border:none;cursor:pointer;font-size:1.3rem;color:var(--a-primary);margin-right:10px" id="mobMenuBtn" class="mobile-menu-btn"><i class="fas fa-bars"></i></button><div style="font-weight:800"><i class="fas fa-calendar-check"></i> My Attendance</div><a href="logout.html" class="a-btn a-btn-sm a-btn-outline">Logout</a></div>
+    <div class="dash-content">
+      <!-- Summary Cards -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px">
+        <div style="background:var(--a-card);border-radius:14px;padding:20px;text-align:center;border:1px solid var(--card-border)"><div style="font-size:2rem;font-weight:800;color:#27ae60" id="totalPct">0%</div><div style="font-size:0.78rem;color:var(--text-light)">Overall %</div></div>
+        <div style="background:var(--a-card);border-radius:14px;padding:20px;text-align:center;border:1px solid var(--card-border)"><div style="font-size:2rem;font-weight:800;color:#3498db" id="presentDays">0</div><div style="font-size:0.78rem;color:var(--text-light)">Present Days</div></div>
+        <div style="background:var(--a-card);border-radius:14px;padding:20px;text-align:center;border:1px solid var(--card-border)"><div style="font-size:2rem;font-weight:800;color:#e74c3c" id="absentDays">0</div><div style="font-size:0.78rem;color:var(--text-light)">Absent Days</div></div>
+        <div style="background:var(--a-card);border-radius:14px;padding:20px;text-align:center;border:1px solid var(--card-border)"><div style="font-size:2rem;font-weight:800;color:#e67e22" id="totalDays">0</div><div style="font-size:0.78rem;color:var(--text-light)">Total Days</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:24px">
+        <!-- Attendance Table -->
+        <div class="a-card">
+          <div class="a-card-head">
+            <span><i class="fas fa-list"></i> Attendance Record</span>
+            <div style="display:flex;gap:8px">
+              <select id="filterMonth" class="a-form-ctrl" style="width:auto;padding:6px 10px;font-size:0.82rem" onchange="loadAtt()">
+                <option value="">All Months</option>
+                ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((m,i)=>`<option value="${i}">${m}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="table">
+            <thead><tr><th>Date</th><th>Day</th><th>Status</th><th>Remarks</th></tr></thead>
+            <tbody id="attTbody"></tbody>
+          </table></div>
+        </div>
+        <!-- Calendar -->
+        <div class="a-card">
+          <div class="a-card-head"><span><i class="fas fa-calendar"></i> Calendar View</span></div>
+          <div style="padding:16px">
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:0.7rem;font-weight:700;text-align:center;margin-bottom:8px;color:var(--text-light)">
+              <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+            </div>
+            <div id="calendarGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"></div>
+            <div style="display:flex;gap:12px;margin-top:12px;font-size:0.72rem">
+              <div style="display:flex;align-items:center;gap:4px"><div style="width:12px;height:12px;border-radius:3px;background:#27ae6044"></div> Present</div>
+              <div style="display:flex;align-items:center;gap:4px"><div style="width:12px;height:12px;border-radius:3px;background:#e74c3c44"></div> Absent</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function loadAtt(){
+  const s=DB.getSession('user');if(!s)return;
+  const fMonth=document.getElementById('filterMonth').value;
+  let att=DB.get('attendance').filter(a=>a.user_id===s.id);
+  if(fMonth!=='') att=att.filter(a=>new Date(a.date).getMonth()===parseInt(fMonth));
+  att.sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  const present=att.filter(a=>a.status==='present').length;
+  const absent=att.filter(a=>a.status==='absent').length;
+  const total=att.length;
+  const pct=total?Math.round(present/total*100):0;
+
+  document.getElementById('totalPct').textContent=pct+'%';
+  document.getElementById('presentDays').textContent=present;
+  document.getElementById('absentDays').textContent=absent;
+  document.getElementById('totalDays').textContent=total;
+
+  document.getElementById('attTbody').innerHTML=att.length?att.map(a=>{
+    const d=new Date(a.date);
+    return `<tr>
+      <td>${DB.formatDate(a.date)}</td>
+      <td style="font-size:0.78rem;color:var(--text-light)">${DAYS[d.getDay()]}</td>
+      <td><span class="a-badge a-badge-${a.status==='present'?'success':'danger'}">${a.status}</span></td>
+      <td style="font-size:0.78rem;color:var(--text-light)">${a.remarks||'–'}</td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text-light)">No attendance records.</td></tr>';
+
+  buildCalendar(att);
+}
+
+function buildCalendar(att){
+  const now=new Date();
+  const year=now.getFullYear(); const month=now.getMonth();
+  const first=new Date(year,month,1);
+  const days=new Date(year,month+1,0).getDate();
+  const attMap={};
+  att.forEach(a=>attMap[a.date]=a.status);
+  let html='';
+  for(let i=0;i<first.getDay();i++) html+=`<div class="cal-day cal-empty"></div>`;
+  for(let d=1;d<=days;d++){
+    const dateStr=year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const status=attMap[dateStr];
+    html+=`<div class="cal-day ${status==='present'?'cal-present':status==='absent'?'cal-absent':''}" title="${status||'No record'}">${d}</div>`;
+  }
+  document.getElementById('calendarGrid').innerHTML=html;
+}
+
+document.addEventListener('DOMContentLoaded',loadAtt);
+</script>
+</body></html>

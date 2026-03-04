@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fee Structure | MP Public School Navtol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/components.js"></script>
+<div class="page-banner">
+  <div class="container"><h1><i class="fas fa-rupee-sign"></i> Fee Structure 2025-26</h1>
+    <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>Fee Structure</span></div>
+  </div>
+</div>
+<section class="section">
+<div class="container">
+  <div class="section-header text-center reveal"><span class="section-tag">Transparent Pricing</span><h2 class="section-title">Fee <span>Structure</span></h2><p class="section-desc">Affordable quality education for all. Session 2025-26</p></div>
+  <div class="fee-tabs reveal" id="feeTabs" style="margin-bottom:28px"></div>
+  <div id="feeContent" class="reveal"></div>
+  <div class="glass-card reveal" style="padding:28px;margin-top:32px">
+    <h3 style="font-family:var(--font-head);margin-bottom:20px"><i class="fas fa-credit-card" style="color:var(--primary)"></i> Payment Methods</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px">
+      ${[['fa-mobile-alt','Online Payment','Razorpay - Cards/UPI/NetBanking'],['fa-university','Bank Transfer','NEFT/RTGS to school account'],['fa-money-bill','Cash Payment','At school office (Mon-Sat)'],['fa-qrcode','UPI/QR Code','Scan & pay directly']].map(([icon,title,desc])=>`
+      <div style="padding:16px;background:var(--bg);border-radius:12px;text-align:center">
+        <i class="fas ${icon}" style="font-size:1.8rem;color:var(--primary);margin-bottom:8px;display:block"></i>
+        <div style="font-weight:800;margin-bottom:4px">${title}</div>
+        <div style="font-size:0.78rem;color:var(--text-light)">${desc}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="text-center" style="margin-top:32px">
+    <a href="login.html" class="btn btn-primary btn-lg"><i class="fas fa-rupee-sign"></i> Pay Fee Online</a>
+    <a href="contact.html" class="btn btn-outline" style="margin-left:12px"><i class="fas fa-phone"></i> Contact for Details</a>
+  </div>
+</div>
+</section>
+<script src="assets/js/main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const fees = DB.get('fee_structure');
+  const classes = [...new Set(fees.map(f=>f.class))];
+  const tabsEl = document.getElementById('feeTabs');
+  const contentEl = document.getElementById('feeContent');
+  if(!classes.length){contentEl.innerHTML='<p style="text-align:center">Fee structure not available.</p>';return;}
+  
+  tabsEl.innerHTML = classes.map((c,i)=>`<button class="fee-tab ${i===0?'active':''}" data-class="${c}">${c}</button>`).join('');
+
+  function showFees(cls){
+    const classFees = fees.filter(f=>f.class===cls);
+    let total=0;
+    const rows = classFees.map(f=>{
+      const annual = f.frequency==='monthly'?f.amount*12:f.frequency==='quarterly'?f.amount*4:f.frequency==='half_yearly'?f.amount*2:f.amount;
+      total+=annual;
+      return `<tr><td><strong>${f.fee_type}</strong></td><td>${DB.currency(f.amount)}</td><td><span class="badge badge-info" style="font-size:0.72rem">${f.frequency.replace('_',' ')}</span></td><td style="font-weight:800;color:var(--primary)">${DB.currency(annual)}</td></tr>`;
+    }).join('');
+    contentEl.innerHTML=`
+      <div class="glass-card" style="padding:0;overflow:hidden">
+        <div style="padding:14px 20px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;font-weight:800;font-size:1rem"><i class="fas fa-list"></i> ${cls} - Fee Details</div>
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>Fee Type</th><th>Amount</th><th>Frequency</th><th>Annual Total</th></tr></thead>
+          <tbody>${rows}</tbody>
+          <tfoot><tr style="background:var(--bg)"><td colspan="3" style="font-weight:800;padding:12px 16px">Total Annual Fee</td><td style="font-weight:800;color:var(--primary);font-size:1.1rem;padding:12px 16px">${DB.currency(total)}</td></tr></tfoot>
+        </table></div>
+      </div>`;
+  }
+
+  showFees(classes[0]);
+  tabsEl.querySelectorAll('.fee-tab').forEach(tab=>{
+    tab.addEventListener('click',function(){
+      tabsEl.querySelectorAll('.fee-tab').forEach(t=>t.classList.remove('active'));
+      this.classList.add('active');
+      showFees(this.dataset.class);
+    });
+  });
+});
+</script>
+</body>
+</html>

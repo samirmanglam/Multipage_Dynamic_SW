@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Academics | MP Public School Navtol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/components.js"></script>
+
+<div class="page-banner">
+  <div class="container">
+    <h1><i class="fas fa-book"></i> Academics</h1>
+    <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>Academics</span></div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header text-center reveal">
+      <span class="section-tag">Programs Offered</span>
+      <h2 class="section-title">Academic <span>Programs</span></h2>
+      <p class="section-desc">Quality education from Nursery to Class X</p>
+    </div>
+    <div class="programs-grid" id="programsGrid"></div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header text-center reveal">
+      <span class="section-tag">Assessment System</span>
+      <h2 class="section-title">Examination <span>Pattern</span></h2>
+    </div>
+    <div id="examGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header text-center reveal">
+      <span class="section-tag">Teaching Methods</span>
+      <h2 class="section-title">Our <span>Teaching Approach</span></h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px" id="teachGrid"></div>
+  </div>
+</section>
+
+<script src="assets/js/main.js"></script>
+<script>
+// FIX: All dynamic content rendered via JS
+document.addEventListener('DOMContentLoaded', function() {
+
+  // Programs
+  var programs = [
+    { title:'Pre-Primary', range:'Nursery to UKG', icon:'fa-child', color:'#e74c3c',
+      desc:'Play-based learning, language development, motor skills and social development for young learners aged 3-6 years.',
+      subjects:['Rhymes & Stories','Drawing & Coloring','Numbers 1-100','Alphabet Recognition','Social Skills'] },
+    { title:'Primary School', range:'Class I to V', icon:'fa-book-reader', color:'#3498db',
+      desc:'Strong foundation in core subjects with activity-based learning, regular assessments, and creative programs.',
+      subjects:['Mathematics','English & Hindi','Environmental Science','Computer Basics','Art & Craft'] },
+    { title:'Middle School', range:'Class VI to VIII', icon:'fa-graduation-cap', color:'#27ae60',
+      desc:'Comprehensive curriculum with practical labs, projects, and preparation for board examinations.',
+      subjects:['Mathematics','Science','Social Science','English & Hindi','Sanskrit/Computer'] },
+    { title:'Secondary School', range:'Class IX to X', icon:'fa-university', color:'#9b59b6',
+      desc:'Board exam preparation with expert faculty, regular mock tests, and individual attention for every student.',
+      subjects:['Mathematics','Science (PCB)','Social Science','English','Hindi/Sanskrit'] }
+  ];
+
+  document.getElementById('programsGrid').innerHTML = programs.map(function(p) {
+    var subHTML = p.subjects.map(function(s) {
+      return '<span style="padding:3px 10px;background:var(--bg);border-radius:20px;font-size:0.75rem">' + s + '</span>';
+    }).join('');
+    return '<div class="program-card glass-card reveal">' +
+      '<div style="background:' + p.color + '18;border-bottom:2px solid ' + p.color + '33;padding:20px;border-radius:14px 14px 0 0">' +
+        '<div style="width:52px;height:52px;background:' + p.color + '22;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px">' +
+          '<i class="fas ' + p.icon + '" style="color:' + p.color + ';font-size:1.3rem"></i></div>' +
+        '<h3 style="font-family:var(--font-head)">' + p.title + '</h3>' +
+        '<span class="badge" style="background:' + p.color + '22;color:' + p.color + ';margin-top:4px;padding:3px 10px;border-radius:20px;font-size:0.78rem">' + p.range + '</span>' +
+      '</div>' +
+      '<div style="padding:20px">' +
+        '<p style="color:var(--text-light);font-size:0.88rem;line-height:1.7;margin-bottom:16px">' + p.desc + '</p>' +
+        '<div style="font-weight:800;font-size:0.82rem;margin-bottom:8px">Key Subjects:</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px">' + subHTML + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  // Exam Pattern
+  var exams = [
+    { name:'Unit Test', freq:'Monthly', marks:'20 Marks', note:'Every month - all classes', color:'#3498db' },
+    { name:'Mid Term', freq:'Half Yearly', marks:'80 Marks', note:'September - all classes', color:'#e67e22' },
+    { name:'Annual Exam', freq:'Yearly', marks:'80 Marks', note:'March - Classes I to VIII', color:'#27ae60' },
+    { name:'Board Exam', freq:'Yearly', marks:'As per board', note:'For Classes IX and X', color:'#9b59b6' }
+  ];
+  document.getElementById('examGrid').innerHTML = exams.map(function(e) {
+    return '<div class="glass-card reveal" style="padding:24px;text-align:center">' +
+      '<div style="font-size:1.5rem;font-weight:800;color:' + e.color + ';font-family:var(--font-head)">' + e.name + '</div>' +
+      '<div style="font-size:0.8rem;color:var(--text-light);margin:6px 0">' + e.freq + '</div>' +
+      '<div style="font-size:1rem;font-weight:800;color:var(--accent2);margin-bottom:6px">' + e.marks + '</div>' +
+      '<div style="font-size:0.75rem;color:var(--text-light)">' + e.note + '</div>' +
+    '</div>';
+  }).join('');
+
+  // Teaching methods
+  var methods = [
+    { icon:'fa-chalkboard-teacher', title:'Smart Board Teaching', desc:'Interactive digital boards for visual and engaging learning', color:'#1a237e' },
+    { icon:'fa-flask', title:'Lab Practicals', desc:'Hands-on science experiments for better understanding', color:'#27ae60' },
+    { icon:'fa-users', title:'Group Activities', desc:'Team projects and collaborative learning programs', color:'#3498db' },
+    { icon:'fa-clipboard-check', title:'Regular Assessment', desc:'Weekly tests and monthly evaluations for progress tracking', color:'#e67e22' },
+    { icon:'fa-user-tie', title:'Personal Attention', desc:'Low student-teacher ratio ensures individual focus', color:'#9b59b6' },
+    { icon:'fa-trophy', title:'Merit Recognition', desc:'Awards and certificates to motivate students', color:'#FFD700' }
+  ];
+  document.getElementById('teachGrid').innerHTML = methods.map(function(m) {
+    return '<div class="glass-card reveal" style="padding:24px;text-align:center">' +
+      '<div style="width:56px;height:56px;border-radius:14px;background:' + m.color + '22;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:1.4rem;color:' + m.color + '">' +
+        '<i class="fas ' + m.icon + '"></i></div>' +
+      '<h4 style="margin-bottom:8px">' + m.title + '</h4>' +
+      '<p style="font-size:0.8rem;color:var(--text-light)">' + m.desc + '</p>' +
+    '</div>';
+  }).join('');
+
+});
+</script>
+</body>
+</html>

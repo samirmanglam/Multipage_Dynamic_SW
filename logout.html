@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Logout</title></head>
+<body>
+<script src="../assets/js/db.js"></script>
+<script>
+DB.clearSession('user');
+sessionStorage.setItem('mp_flash', JSON.stringify({msg:'Logged out successfully.', type:'success'}));
+window.location.href = '../login.html';
+</script>
+</body>
+</html>

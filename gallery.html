@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photo Gallery | MP Public School Navtol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/components.js"></script>
+
+<div class="page-banner">
+  <div class="container"><h1><i class="fas fa-images"></i> Photo Gallery</h1>
+    <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>Gallery</span></div>
+  </div>
+</div>
+
+<section class="section">
+<div class="container">
+  <div class="section-header text-center reveal">
+    <span class="section-tag">Our Campus & Activities</span>
+    <h2 class="section-title">School <span>Gallery</span></h2>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="fee-tabs reveal" id="galleryTabs" style="margin-bottom:32px">
+    <button class="fee-tab active" data-cat="">All Photos</button>
+    <button class="fee-tab" data-cat="cultural">Cultural</button>
+    <button class="fee-tab" data-cat="sports">Sports</button>
+    <button class="fee-tab" data-cat="academic">Academic</button>
+    <button class="fee-tab" data-cat="facility">Facility</button>
+    <button class="fee-tab" data-cat="events">Events</button>
+  </div>
+
+  <div class="gallery-grid" id="mainGallery"></div>
+</div>
+</section>
+
+<script src="assets/js/main.js"></script>
+<script>
+let currentCat = '';
+
+function loadGallery(cat=''){
+  currentCat = cat;
+  const images = DB.getGallery(0, cat);
+  const el = document.getElementById('mainGallery');
+  if(!images.length){
+    el.innerHTML = '<p style="text-align:center;padding:40px;color:var(--text-light);grid-column:1/-1">No photos in this category yet.</p>';
+    return;
+  }
+  el.innerHTML = images.map(img=>`
+    <div class="gallery-item reveal" data-img="${img.image}" data-title="${DB.sanitize(img.title)}">
+      <img src="${img.image}" alt="${DB.sanitize(img.title)}" loading="lazy">
+      <div class="gallery-overlay">
+        <i class="fas fa-expand"></i>
+        <span>${DB.sanitize(img.title)}</span>
+        <small>${img.category}</small>
+      </div>
+    </div>`).join('');
+
+  // Re-attach lightbox
+  const lb = document.getElementById('galleryLightbox');
+  const lbImg = document.getElementById('lightboxImg');
+  const lbTitle = document.getElementById('lightboxTitle');
+  document.querySelectorAll('.gallery-item').forEach(item=>{
+    item.addEventListener('click',()=>{
+      if(lb&&lbImg){lbImg.src=item.dataset.img;if(lbTitle)lbTitle.textContent=item.dataset.title||'';lb.classList.add('open');}
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  loadGallery();
+  document.querySelectorAll('#galleryTabs .fee-tab').forEach(tab=>{
+    tab.addEventListener('click',function(){
+      document.querySelectorAll('#galleryTabs .fee-tab').forEach(t=>t.classList.remove('active'));
+      this.classList.add('active');
+      loadGallery(this.dataset.cat);
+    });
+  });
+});
+</script>
+</body>
+</html>

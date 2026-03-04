@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Profile | Student Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<style>.dash-sidebar{width:240px;min-height:100vh;background:linear-gradient(180deg,#1a237e,#0d1545);color:#fff;padding:24px 0;flex-shrink:0}.dash-sidebar a{display:flex;align-items:center;gap:10px;padding:10px 20px;color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.88rem;font-weight:600;transition:all 0.2s}.dash-sidebar a.active,.dash-sidebar a:hover{color:#FFD700;background:rgba(255,215,0,0.1)}.dash-wrap{display:flex;min-height:100vh}.dash-main{flex:1;background:var(--a-bg)}.dash-topbar{background:var(--a-card);border-bottom:1px solid var(--card-border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between}.dash-content{padding:24px}.d-logo{padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:16px;font-weight:800}</style>
+</head>
+<body>
+<script src="../assets/js/db.js"></script>
+<script>if(!DB.getSession('user'))window.location.href='../login.html';</script>
+<div class="dash-wrap">
+  <div class="dash-sidebar" id="dSidebar">
+    <div class="d-logo">MP Public School</div>
+    <a href="index.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a href="profile.html" class="active"><i class="fas fa-user"></i> My Profile</a>
+    <a href="attendance.html"><i class="fas fa-calendar-check"></i> Attendance</a>
+    <a href="marks.html"><i class="fas fa-chart-bar"></i> Results</a>
+    <a href="fees.html"><i class="fas fa-rupee-sign"></i> Fee Payment</a>
+    <a href="../index.html"><i class="fas fa-home"></i> School Website</a>
+    <a href="logout.html" style="color:rgba(231,76,60,0.8)"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+  <div class="dash-main">
+    <div class="dash-topbar"><button onclick="document.getElementById('dSidebar').style.display=document.getElementById('dSidebar').style.display==='block'?'none':'block'" style="display:none;background:none;border:none;cursor:pointer;font-size:1.3rem;color:var(--a-primary);margin-right:10px" id="mobMenuBtn" class="mobile-menu-btn"><i class="fas fa-bars"></i></button><div style="font-weight:800"><i class="fas fa-user"></i> My Profile</div><a href="logout.html" class="a-btn a-btn-sm a-btn-outline">Logout</a></div>
+    <div class="dash-content">
+      <div id="saveAlert" style="display:none;margin-bottom:16px"></div>
+      <div style="display:grid;grid-template-columns:280px 1fr;gap:24px">
+        <!-- Profile Card -->
+        <div class="a-card" style="text-align:center;padding:28px">
+          <div id="avatarCircle" style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#1a237e,#FFD700);display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:800;color:#fff;margin:0 auto 16px"></div>
+          <div style="font-size:1.1rem;font-weight:800" id="pName">–</div>
+          <div style="font-size:0.82rem;color:var(--text-light)" id="pClass">–</div>
+          <div style="font-size:0.82rem;font-weight:800;color:var(--a-primary);margin-top:4px" id="pId">–</div>
+          <div style="margin-top:16px;font-size:0.78rem;color:var(--text-light);background:var(--a-bg2);border-radius:8px;padding:10px;line-height:1.8" id="pDetails"></div>
+        </div>
+        <!-- Edit Form -->
+        <div class="a-card">
+          <div class="a-card-head"><span><i class="fas fa-edit"></i> Edit Profile</span></div>
+          <div style="padding:20px;display:grid;gap:14px">
+            <div class="a-form-group"><label>Full Name</label><input type="text" id="eName" class="a-form-ctrl" placeholder="Your full name"></div>
+            <div class="a-form-group"><label>Email Address</label><input type="email" id="eEmail" class="a-form-ctrl" placeholder="email@example.com"></div>
+            <div class="a-form-group"><label>Address</label><textarea id="eAddress" class="a-form-ctrl" rows="2" placeholder="Your home address"></textarea></div>
+            <hr style="border-color:var(--card-border)">
+            <h4 style="font-size:0.9rem"><i class="fas fa-lock"></i> Change Password</h4>
+            <div class="a-form-group"><label>Current Password</label><input type="password" id="eCurPass" class="a-form-ctrl"></div>
+            <div class="a-form-group"><label>New Password</label><input type="password" id="eNewPass" class="a-form-ctrl"></div>
+            <div class="a-form-group"><label>Confirm New Password</label><input type="password" id="eConfPass" class="a-form-ctrl"></div>
+            <button class="a-btn a-btn-primary" onclick="saveProfile()"><i class="fas fa-save"></i> Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  const s=DB.getSession('user');if(!s)return;
+  const u=DB.getUserById(s.id);if(!u)return;
+  document.getElementById('avatarCircle').textContent=u.name[0].toUpperCase();
+  document.getElementById('pName').textContent=u.name;
+  document.getElementById('pClass').textContent=u.class+' | '+u.role;
+  document.getElementById('pId').textContent=u.student_id;
+  document.getElementById('pDetails').innerHTML=`Father: ${u.father_name||'–'}<br>Phone: ${u.phone}<br>Section: ${u.section||'–'}`;
+  document.getElementById('eName').value=u.name||'';
+  document.getElementById('eEmail').value=u.email||'';
+  document.getElementById('eAddress').value=u.address||'';
+});
+function saveProfile(){
+  const s=DB.getSession('user');if(!s)return;
+  const u=DB.getUserById(s.id);
+  const name=document.getElementById('eName').value.trim();
+  const email=document.getElementById('eEmail').value.trim();
+  const address=document.getElementById('eAddress').value.trim();
+  const curPass=document.getElementById('eCurPass').value;
+  const newPass=document.getElementById('eNewPass').value;
+  const confPass=document.getElementById('eConfPass').value;
+  const update={name:name||u.name,email,address};
+  if(curPass){
+    if(u.password!==curPass){showSaveAlert('Current password wrong!','danger');return;}
+    if(newPass.length<6){showSaveAlert('New password must be 6+ chars.','danger');return;}
+    if(newPass!==confPass){showSaveAlert('Passwords do not match!','danger');return;}
+    update.password=newPass;
+  }
+  DB.updateUser(s.id,update);
+  showSaveAlert('Profile updated successfully!','success');
+  document.getElementById('pName').textContent=update.name;
+  document.getElementById('avatarCircle').textContent=update.name[0].toUpperCase();
+  document.getElementById('eCurPass').value='';document.getElementById('eNewPass').value='';document.getElementById('eConfPass').value='';
+}
+function showSaveAlert(msg,type){const el=document.getElementById('saveAlert');el.className='a-alert a-alert-'+type;el.innerHTML='<i class="fas fa-'+(type==='success'?'check':'times')+'-circle"></i> '+msg;el.style.display='block';setTimeout(()=>el.style.display='none',4000);}
+</script>
+</body></html>
